@@ -82,16 +82,58 @@
 // console.log(person);
 
 //---2
+// function Logger(logString: string) {
+//   return function (constructor: Function) {
+//     // console.log('Logging...');
+//     console.log(logString);
+//     console.log(constructor);
+//   };
+// }
+
+// function withTemplate(template: string, hookId: string) {
+//   return function (constructor: any) {
+//     const hookEl = document.getElementById(hookId)!;
+//     const p = new constructor();
+
+//     if (hookEl && template) {
+//       hookEl.innerHTML = template;
+//       hookEl.querySelector('h1')!.textContent = p.name;
+//     }
+//   };
+// }
+
+// // @Logger('LOGGIN - Person')
+// @withTemplate('<h1>My person object</h1>', 'app')
+// class Person {
+//   name = 'John Marston';
+//   constructor() {
+//     console.log('Creating person object...');
+//   }
+// }
+
+// const person = new Person();
+// console.log(person);
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 150. Adding Multiple Decorators
+
 function Logger(logString: string) {
+  console.log('-----------------------LOGGER FACTORY');
   return function (constructor: Function) {
     // console.log('Logging...');
-    console.log(logString);
+    console.log('--------------', logString);
     console.log(constructor);
   };
 }
 
 function withTemplate(template: string, hookId: string) {
+  console.log('-----------------------TEMPLATE FACTORY');
   return function (constructor: any) {
+    console.log('--------------Rendering template');
+
     const hookEl = document.getElementById(hookId)!;
     const p = new constructor();
 
@@ -102,7 +144,7 @@ function withTemplate(template: string, hookId: string) {
   };
 }
 
-// @Logger('LOGGIN - Person')
+@Logger('LOGGIN - Person')
 @withTemplate('<h1>My person object</h1>', 'app')
 class Person {
   name = 'John Marston';
