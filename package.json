@@ -1,0 +1,20 @@
+{
+  "name": "12-experimental-decorators",
+  "version": "1.0.0",
+  "description": "12-experimental-decorators",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "lite-server"
+  },
+  "overrides": {
+    "axios": "^1.7.4",
+    "send": "^0.19.0",
+    "serve-static": "^1.16.2"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "lite-server": "^2.5.4"
+  }
+}

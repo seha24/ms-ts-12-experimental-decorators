@@ -1,0 +1,20 @@
+
+
+146. Module Introduction
+147. A First Class Decorator
+148. Working with Decorator Factories
+149. Building More Useful Decorators
+150. Adding Multiple Decorators
+151. Diving into Property Decorators
+152. Accessor & Parameter Decorators
+153. When Do Decorators Execute
+154. Returning (and changing) a Class in a Class Decorator
+155. Other Decorator Return Types
+156. Example Creating an Autobind Decorator
+157. Validation with Decorators First Steps
+158. Validation with Decorators Finished
+160. Wrap Up
+
+
+
+
