@@ -26,6 +26,62 @@
 //--------------------------------------------------------------------------------------------------------
 //---------------------- 148. Working with Decorator Factories
 
+// function Logger(logString: string) {
+//   return function (constructor: Function) {
+//     // console.log('Logging...');
+//     console.log(logString);
+//     console.log(constructor);
+//   };
+// }
+
+// @Logger('LOGGIN - Person')
+// class Person {
+//   name = 'John Marston';
+//   constructor() {
+//     console.log('Creating person object...');
+//   }
+// }
+
+// const person = new Person();
+// console.log(person);
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 149. Building More Useful Decorators
+
+//--1
+// function Logger(logString: string) {
+//   return function (constructor: Function) {
+//     // console.log('Logging...');
+//     console.log(logString);
+//     console.log(constructor);
+//   };
+// }
+
+// function withTemplate(template: string, hookId: string) {
+//   return function (_: Function) {
+//     const hookEl = document.getElementById(hookId)!;
+//     if (hookEl && template) {
+//       hookEl.innerHTML = template;
+//     }
+//   };
+// }
+
+// // @Logger('LOGGIN - Person')
+// @withTemplate('<h1>My person object</h1>', 'app')
+// class Person {
+//   name = 'John Marston';
+//   constructor() {
+//     console.log('Creating person object...');
+//   }
+// }
+
+// const person = new Person();
+// console.log(person);
+
+//---2
 function Logger(logString: string) {
   return function (constructor: Function) {
     // console.log('Logging...');
@@ -34,7 +90,20 @@ function Logger(logString: string) {
   };
 }
 
-@Logger('LOGGIN - Person')
+function withTemplate(template: string, hookId: string) {
+  return function (constructor: any) {
+    const hookEl = document.getElementById(hookId)!;
+    const p = new constructor();
+
+    if (hookEl && template) {
+      hookEl.innerHTML = template;
+      hookEl.querySelector('h1')!.textContent = p.name;
+    }
+  };
+}
+
+// @Logger('LOGGIN - Person')
+@withTemplate('<h1>My person object</h1>', 'app')
 class Person {
   name = 'John Marston';
   constructor() {
