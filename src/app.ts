@@ -120,38 +120,146 @@
 //--------------------------------------------------------------------------------------------------------
 //---------------------- 150. Adding Multiple Decorators
 
-function Logger(logString: string) {
-  console.log('-----------------------LOGGER FACTORY');
-  return function (constructor: Function) {
-    // console.log('Logging...');
-    console.log('--------------', logString);
-    console.log(constructor);
-  };
-}
+// function Logger(logString: string) {
+//   console.log('-----------------------LOGGER FACTORY');
+//   return function (constructor: Function) {
+//     // console.log('Logging...');
+//     console.log('--------------', logString);
+//     console.log(constructor);
+//   };
+// }
 
-function withTemplate(template: string, hookId: string) {
-  console.log('-----------------------TEMPLATE FACTORY');
-  return function (constructor: any) {
-    console.log('--------------Rendering template');
+// function withTemplate(template: string, hookId: string) {
+//   console.log('-----------------------TEMPLATE FACTORY');
+//   return function (constructor: any) {
+//     console.log('--------------Rendering template');
 
-    const hookEl = document.getElementById(hookId)!;
-    const p = new constructor();
+//     const hookEl = document.getElementById(hookId)!;
+//     const p = new constructor();
 
-    if (hookEl && template) {
-      hookEl.innerHTML = template;
-      hookEl.querySelector('h1')!.textContent = p.name;
-    }
-  };
-}
+//     if (hookEl && template) {
+//       hookEl.innerHTML = template;
+//       hookEl.querySelector('h1')!.textContent = p.name;
+//     }
+//   };
+// }
 
-@Logger('LOGGIN - Person')
-@withTemplate('<h1>My person object</h1>', 'app')
-class Person {
-  name = 'John Marston';
-  constructor() {
-    console.log('Creating person object...');
-  }
-}
+// @Logger('LOGGIN - Person')
+// @withTemplate('<h1>My person object</h1>', 'app')
+// class Person {
+//   name = 'John Marston';
+//   constructor() {
+//     console.log('Creating person object...');
+//   }
+// }
 
-const person = new Person();
-console.log(person);
+// const person = new Person();
+// console.log(person);
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 151. Diving into Property Decorators
+
+//----------1 (same as 150)
+// function Logger(logString: string) {
+//   console.log('-----------------------LOGGER FACTORY');
+//   return function (constructor: Function) {
+//     // console.log('Logging...');
+//     console.log('--------------', logString);
+//     console.log(constructor);
+//   };
+// }
+
+// function withTemplate(template: string, hookId: string) {
+//   console.log('-----------------------TEMPLATE FACTORY');
+//   return function (constructor: any) {
+//     console.log('--------------Rendering template');
+
+//     const hookEl = document.getElementById(hookId)!;
+//     const p = new constructor();
+
+//     if (hookEl && template) {
+//       hookEl.innerHTML = template;
+//       hookEl.querySelector('h1')!.textContent = p.name;
+//     }
+//   };
+// }
+
+// @Logger('LOGGIN - Person')
+// @withTemplate('<h1>My person object</h1>', 'app')
+// class Person {
+//   name = 'John Marston';
+//   constructor() {
+//     console.log('Creating person object...');
+//   }
+// }
+
+// const person = new Person();
+// console.log(person);
+
+//----------2 (151)
+// function Log(target: any, propertyName: string | symbol) {
+//   console.log('----------Property decorator----------');
+//   console.log(target);
+//   console.log(propertyName);
+// }
+
+// class Product {
+//   @Log
+//   title: string;
+//   private _price: number;
+
+//   set price(val: number) {
+//     if (val > 0) {
+//       this._price = val;
+//     } else {
+//       throw new Error('Invalid price — should be positive!');
+//     }
+//   }
+
+//   constructor(t: string, p: number) {
+//     this.title = t;
+//     this._price = p;
+//   }
+
+//   getPriceWithTax(tax: number) {
+//     this._price * (1 + tax);
+//   }
+// }
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 152. Accessor & Parameter Decorators
+
+// function Log(target: any, propertyName: string | symbol) {
+//   console.log('----------Property decorator----------');
+//   console.log(target);
+//   console.log(propertyName);
+// }
+
+// class Product {
+//   @Log
+//   title: string;
+//   private _price: number;
+
+//   set price(val: number) {
+//     if (val > 0) {
+//       this._price = val;
+//     } else {
+//       throw new Error('Invalid price — should be positive!');
+//     }
+//   }
+
+//   constructor(t: string, p: number) {
+//     this.title = t;
+//     this._price = p;
+//   }
+
+//   getPriceWithTax(tax: number) {
+//     this._price * (1 + tax);
+//   }
+// }
