@@ -494,127 +494,233 @@
 //--------------------------------------------------------------------------------------------------------
 //---------------------- 156. Example Creating an Autobind Decorator
 
-function Logger(logString: string) {
-  console.log('-----------------------LOGGER FACTORY');
-  return function (constructor: Function) {
-    // console.log('Logging...');
-    console.log('--------------', logString);
-    console.log(constructor);
+// function Autobind(target: any, methodName: string | symbol, descriptor: PropertyDescriptor) {
+//   const originalMethod = descriptor.value;
+//   const adjustedDescriptor: PropertyDescriptor = {
+//     configurable: true,
+//     enumerable: false,
+//     get() {
+//       const boundFn = originalMethod.bind(this);
+//       // const boundFn = originalMethod; //if we remove .bind(this) we get undefined again
+//       return boundFn;
+//     },
+//   };
+//   return adjustedDescriptor;
+// }
+
+// class Printer {
+//   message = 'This works!';
+
+//   @Autobind
+//   showMessage() {
+//     console.log(this.message);
+//   }
+// }
+
+// const p = new Printer();
+// p.showMessage();
+
+// const button = document.querySelector('button')!;
+// // button?.addEventListener('click', p.showMessage);          //we get undefined without @Autobind
+// // button?.addEventListener('click', p.showMessage.bind(p));  //solution without @Autobind
+
+// button?.addEventListener('click', p.showMessage);
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 157. Validation with Decorators First Steps  (unfinished with errors)
+
+// function Required() {}
+
+// function PositiveNumber() {}
+
+// function validate(obj: object) {}
+
+// class Course {
+//   // @Required
+//   title: string;
+
+//   // @PositiveNumber
+//   price: number;
+
+//   constructor(t: string, p: number) {
+//     this.title = t;
+//     this.price = p;
+//   }
+// }
+
+// const courseForm = document.querySelector('form')!;
+// courseForm.addEventListener('submit', (event) => {
+//   event.preventDefault();
+
+//   const titleEl = document.getElementById('title') as HTMLInputElement;
+//   const priceEl = document.getElementById('price') as HTMLInputElement;
+
+//   const title = titleEl.value;
+//   const price = +priceEl.value;
+
+//   const createdCourse = new Course(title, price);
+//   console.log(createdCourse);
+// });
+
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
+//---------------------- 158. Validation with Decorators Finished
+
+//---1 (works but need modification, because after the "first" switch it returns and give true
+// we also need to add this : ...registeredValidators[target.constructor.name], to keep the property already existing in the array and not overriding them
+
+// interface ValidatorConfig {
+//   [property: string]: {
+//     [validatableProp: string]: string[]; // ['required', 'positive']
+//   };
+// }
+// const registeredValidators: ValidatorConfig = {};
+
+// function Required(target: any, propName: string) {
+//   registeredValidators[target.constructor.name] = { [propName]: ['required'] }; //naive approach because it override what alreafy exist in the array
+// }
+
+// function PositiveNumber(target: any, propName: string) {
+//   registeredValidators[target.constructor.name] = { [propName]: ['positive'] };
+// }
+
+// function validate(obj: any) {
+//   const objValidatorConfig = registeredValidators[obj.constructor.name];
+
+//   if (!objValidatorConfig) {
+//     return true;
+//   }
+
+//   for (const prop in objValidatorConfig) {
+//     for (const validator of objValidatorConfig[prop]!) {
+//       switch (validator) {
+//         case 'required':
+//           return !!obj[prop];
+//         case 'positive':
+//           return obj[prop] > 0;
+//       }
+//     }
+//   }
+
+//   return true;
+// }
+
+// class Course {
+//   @Required
+//   title: string;
+
+//   @PositiveNumber
+//   price: number;
+
+//   constructor(t: string, p: number) {
+//     this.title = t;
+//     this.price = p;
+//   }
+// }
+
+// const courseForm = document.querySelector('form')!;
+// courseForm.addEventListener('submit', (event) => {
+//   event.preventDefault();
+
+//   const titleEl = document.getElementById('title') as HTMLInputElement;
+//   const priceEl = document.getElementById('price') as HTMLInputElement;
+
+//   const title = titleEl.value;
+//   const price = +priceEl.value;
+
+//   const createdCourse = new Course(title, price);
+
+//   if (!validate(createdCourse)) {
+//     alert('Invalid input, please try again!');
+//     return;
+//   }
+
+//   console.log(createdCourse);
+// });
+
+//---2
+interface ValidatorConfig {
+  [property: string]: {
+    [validatableProp: string]: string[]; // ['required', 'positive']
+  };
+}
+const registeredValidators: ValidatorConfig = {};
+
+function Required(target: any, propName: string) {
+  registeredValidators[target.constructor.name] = {
+    //
+    ...registeredValidators[target.constructor.name],
+    [propName]: ['required'],
+  }; //naive approach because it override what already exist in the array
+}
+
+function PositiveNumber(target: any, propName: string) {
+  registeredValidators[target.constructor.name] = {
+    //
+    ...registeredValidators[target.constructor.name],
+    [propName]: ['positive'],
   };
 }
 
-function withTemplate(template: string, hookId: string) {
-  console.log('-----------------------TEMPLATE FACTORY');
-  return function <T extends { new (...args: any[]): { name: string } }>(originalConstructor: T) {
-    return class extends originalConstructor {
-      constructor(...args: any[]) {
-        super(...args);
-        console.log('--------------Rendering template');
-        const hookEl = document.getElementById(hookId)!;
-        if (hookEl && template) {
-          hookEl.innerHTML = template;
-          hookEl.querySelector('h1')!.textContent = this.name;
-        }
-      }
-    };
-  };
-}
+function validate(obj: any) {
+  const objValidatorConfig = registeredValidators[obj.constructor.name];
 
-@Logger('LOGGIN - Person')
-@withTemplate('<h1>My person object</h1>', 'app')
-class Person {
-  name = 'Rick Grimes';
-  constructor() {
-    console.log('Creating person object...');
+  if (!objValidatorConfig) {
+    return true;
   }
-}
 
-// const person = new Person();
-// console.log(person);
-
-const person = new Person();
-console.log(person);
-
-function Log(target: any, propertyName: string | symbol) {
-  console.log('----------Property decorator!----------');
-  console.log(target);
-  console.log(propertyName);
-}
-
-function Log2(target: any, name: string, descriptor: PropertyDescriptor) {
-  console.log('----------Accessor decorator!----------');
-  console.log('---------target:', target);
-  console.log('---------name:', name);
-  console.log('---------descriptor:', descriptor);
-}
-
-function Log3(target: any, name: string | symbol, descriptor: PropertyDescriptor) {
-  console.log('----------Method decorator!----------');
-  console.log('---------target:', target);
-  console.log('---------name:', name);
-  console.log('---------descriptor:', descriptor);
-}
-
-function Log4(target: any, name: string | symbol, position: number) {
-  console.log('----------Parameter decorator!----------');
-  console.log('---------target:', target);
-  console.log('---------name:', name);
-  console.log('---------position:', position);
-}
-
-class Product {
-  @Log
-  title: string;
-  private _price: number;
-
-  @Log2
-  set price(val: number) {
-    if (val > 0) {
-      this._price = val;
-    } else {
-      throw new Error('Invalid price — should be positive!');
+  let isValid = true;
+  for (const prop in objValidatorConfig) {
+    // console.log(prop);
+    for (const validator of objValidatorConfig[prop]!) {
+      switch (validator) {
+        case 'required':
+          isValid = isValid && !!obj[prop];
+          break;
+        case 'positive':
+          isValid = isValid && obj[prop] > 0;
+          break;
+      }
     }
   }
 
+  return isValid;
+}
+
+class Course {
+  @Required
+  title: string;
+
+  @PositiveNumber
+  price: number;
+
   constructor(t: string, p: number) {
     this.title = t;
-    this._price = p;
-  }
-
-  @Log3
-  getPriceWithTax(@Log4 tax: number) {
-    this._price * (1 + tax);
+    this.price = p;
   }
 }
 
-function Autobind(target: any, methodName: string | symbol, descriptor: PropertyDescriptor) {
-  const originalMethod = descriptor.value;
-  const adjustedDescriptor: PropertyDescriptor = {
-    configurable: true,
-    enumerable: false,
-    get() {
-      const boundFn = originalMethod.bind(this);
-      // const boundFn = originalMethod; //if we remove .bind(this) we get undefined again
-      return boundFn;
-    },
-  };
-  return adjustedDescriptor;
-}
+const courseForm = document.querySelector('form')!;
+courseForm.addEventListener('submit', (event) => {
+  event.preventDefault();
 
-class Printer {
-  message = 'This works!';
+  const titleEl = document.getElementById('title') as HTMLInputElement;
+  const priceEl = document.getElementById('price') as HTMLInputElement;
 
-  @Autobind
-  showMessage() {
-    console.log(this.message);
+  const title = titleEl.value;
+  const price = +priceEl.value;
+
+  const createdCourse = new Course(title, price);
+
+  if (!validate(createdCourse)) {
+    alert('Invalid input, please try again!');
+    return;
   }
-}
 
-const p = new Printer();
-p.showMessage();
-
-const button = document.querySelector('button')!;
-// button?.addEventListener('click', p.showMessage);          //we get undefined without @Autobind
-// button?.addEventListener('click', p.showMessage.bind(p));  //solution without @Autobind
-
-button?.addEventListener('click', p.showMessage);
+  console.log(createdCourse);
+});
